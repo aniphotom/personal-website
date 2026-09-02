@@ -1,0 +1,38 @@
+# GitHub Pages 自动部署工作流
+# 参考官方 static.yml：https://github.com/actions/starter-workflows/blob/main/pages/static.yml
+
+name: Deploy site to Pages
+
+on:                              # 触发条件
+  push:
+    branches: [main]             # 每次推 main 自动跑
+  workflow_dispatch:             # 也允许在 Actions 页手动点 "Run workflow"
+
+permissions:                     # 给机器人最小权限
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只允许一个发布在跑，避免互相覆盖
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest       # 流水线跑在 GitHub 的 Linux 虚拟机上
+    steps:
+      - name: Checkout           # 1. 检出你的代码
+        uses: actions/checkout@v4
+      - name: Setup Pages        # 2. 配置 Pages 环境
+        uses: actions/configure-pages@v5
+      - name: Upload artifact    # 3. 把网站文件打包成 artifact（纯静态，无需 build）
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - name: Deploy to Pages    # 4. 发布
+        id: deployment
+        uses: actions/deploy-pages@v5

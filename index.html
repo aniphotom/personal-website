@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-zh="ani — 后端开发" data-en="ani — Backend Developer">ani — 后端开发</title>
+  <meta name="description" content="ani 的个人网站：白底黑线，随滚动穿越线稿世界。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='36' fill='none' stroke='%231a1a1a' stroke-width='5'/><circle cx='50' cy='50' r='7' fill='%231a1a1a'/></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=IBM+Plex+Mono:wght@400&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+
+  <!-- 加载屏 -->
+  <div class="loader" id="loader">
+    <div class="loader-inner">
+      <svg class="loader-orbit" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5"/>
+        <circle cx="60" cy="60" r="22" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="60" cy="14" r="3" fill="currentColor"/>
+        <circle cx="60" cy="60" r="4" fill="none" stroke="currentColor" stroke-width="1"/>
+      </svg>
+      <p class="loader-count" id="loaderCount">0</p>
+      <p class="loader-word">LOADING</p>
+    </div>
+  </div>
+
+  <!-- Three.js 全屏画布 + 纸张噪点 -->
+  <canvas id="cosmos" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- 鼠标丝滑圆点 -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- 顶部导航（界面元素恒为英文） -->
+  <header class="nav" id="nav">
+    <a href="#index" class="nav-logo">ani.</a>
+    <nav class="nav-links">
+      <a href="#index" class="nav-link">INDEX</a>
+      <a href="#works" class="nav-link">WORKS</a>
+      <a href="#arts" class="nav-link">ARTS</a>
+      <a href="#contact" class="nav-link">CONTACT</a>
+    </nav>
+    <button class="lang-toggle" id="langToggle" aria-label="Switch language">
+      <span class="lang-zh">中</span><span class="lang-sep">/</span><span class="lang-en">EN</span>
+    </button>
+  </header>
+
+  <main>
+
+    <!-- 01 / ORBIT -->
+    <section class="page page-hero" id="index">
+      <div class="hero-block">
+        <p class="hero-hi" data-zh="很高兴认识你，我是" data-en="Nice to meet you, I'm">很高兴认识你，我是</p>
+        <h1 class="hero-name">ani</h1>
+        <div class="scroll-hint" aria-hidden="true">
+          <span>SCROLL · KNOW MORE ABOUT ME</span>
+          <svg viewBox="0 0 24 44" class="scroll-hint-line"><line x1="12" y1="0" x2="12" y2="36" stroke="currentColor" stroke-width="1"/><polyline points="5,30 12,40 19,30" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+        </div>
+      </div>
+      <span class="fig" aria-hidden="true">01 / ORBIT</span>
+    </section>
+
+    <!-- 02 / GROWTH -->
+    <section class="page page-side" id="about">
+      <div class="text-block">
+        <p class="mono-label">TIMELINE</p>
+        <ul class="timeline">
+          <li class="reveal">
+            <span class="tl-year">2003</span>
+            <span class="tl-text" data-zh="出生于成都" data-en="Born in Chengdu">出生于成都</span>
+          </li>
+          <li class="reveal">
+            <span class="tl-year">2021</span>
+            <span class="tl-text" data-zh="就读于四川农业大学 · 物联网工程" data-en="Sichuan Agricultural University · IoT Engineering">就读于四川农业大学 · 物联网工程</span>
+          </li>
+          <li class="reveal">
+            <span class="tl-year">2025</span>
+            <span class="tl-text" data-zh="成为后端开发工程师" data-en="Started working as a backend developer">成为后端开发工程师</span>
+          </li>
+        </ul>
+      </div>
+      <span class="fig" aria-hidden="true">02 / GROWTH</span>
+    </section>
+
+    <!-- 03 / DRIFT -->
+    <section class="page page-side page-right" id="works">
+      <div class="text-block">
+        <p class="mono-label">WORKS</p>
+        <div class="work-list">
+          <a href="#contact" class="work-item reveal">
+            <span class="work-name" data-zh="聊天机器人" data-en="Chatbot">聊天机器人</span>
+            <span class="work-tag" data-zh="个人项目" data-en="Personal Project">个人项目</span>
+            <span class="work-arrow">→</span>
+          </a>
+          <a href="#contact" class="work-item reveal">
+            <span class="work-name" data-zh="图像处理工具" data-en="Image Processing Tool">图像处理工具</span>
+            <span class="work-tag" data-zh="个人项目" data-en="Personal Project">个人项目</span>
+            <span class="work-arrow">→</span>
+          </a>
+          <a href="#contact" class="work-item reveal">
+            <span class="work-name" data-zh="决策系统" data-en="Decision System">决策系统</span>
+            <span class="work-tag" data-zh="个人项目" data-en="Personal Project">个人项目</span>
+            <span class="work-arrow">→</span>
+          </a>
+        </div>
+        <p class="mono-label mono-label-mt">SKILLS</p>
+        <div class="skill-tags reveal">
+          <span class="tag" data-zh="中文" data-en="Chinese">中文</span>
+          <span class="tag" data-zh="英语" data-en="English">英语</span>
+          <span class="tag" data-zh="日语" data-en="Japanese">日语</span>
+          <span class="tag" data-zh="编程语言" data-en="Programming Languages">编程语言</span>
+          <span class="tag" data-zh="数据库" data-en="Databases">数据库</span>
+        </div>
+      </div>
+      <span class="fig" aria-hidden="true">03 / DRIFT</span>
+    </section>
+
+    <!-- 04 / ARTS -->
+    <section class="page page-arts" id="arts">
+      <div class="text-block text-center arts-head">
+        <p class="mono-label">INTERESTS</p>
+        <p class="arts-tags">DRAWING · MUSIC · VIBE CODING</p>
+        <p class="arts-line reveal" data-zh="或许这个网站就是一个证明。" data-en="Perhaps this website is the proof.">或许这个网站就是一个证明。</p>
+      </div>
+      <!-- 照片墙：线稿零散出现、零散消失（画作经 tools/lineart.py 线条化处理） -->
+      <div class="art-wall" aria-hidden="true">
+        <figure class="art-card"><img src="assets/arts/line/art01.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art02.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art03.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art04.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art05.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art06.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art07.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art08.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art09.png" alt=""></figure>
+        <figure class="art-card"><img src="assets/arts/line/art10.png" alt=""></figure>
+      </div>
+      <span class="fig" aria-hidden="true">04 / ARTS</span>
+    </section>
+
+    <!-- 05 / GLOBE -->
+    <section class="page page-hero" id="contact">
+      <div class="text-block text-center">
+        <p class="mono-label">CONTACT</p>
+        <a href="mailto:yuninaridai@qq.com" class="contact-mail reveal">yuninaridai@qq.com</a>
+        <div class="contact-links reveal">
+          <a href="https://github.com/aniphotom" target="_blank" rel="noopener" class="pill">GITHUB</a>
+          <a href="https://space.bilibili.com/54744689" target="_blank" rel="noopener" class="pill">BILIBILI</a>
+          <span class="pill pill-static" title="WeChat ID">WECHAT · yuninaridai</span>
+        </div>
+      </div>
+      <span class="fig" aria-hidden="true">05 / GLOBE</span>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p data-zh="三分钟热度有三分钟收获。" data-en="Three minutes of passion, three minutes of gain.">三分钟热度有三分钟收获。</p>
+    <a href="#index" class="footer-top">BACK TO TOP ↑</a>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script type="module" src="js/scene.js"></script>
+</body>
+</html>

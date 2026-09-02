@@ -1,0 +1,12 @@
+# 本地工具/记忆，不进仓库
+.workbuddy/
+nul
+
+# 未引用的原画源素材（assets/arts/ 根级 png/jpg；line/ 子目录保留）
+assets/arts/*.png
+assets/arts/*.jpg
+
+# 内部文档与开发脚本
+tools/
+docs/
+内容参考.md
