@@ -449,7 +449,9 @@ html[lang="en"] .lang-en { color: var(--ink); }
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 760px) {
   .nav { padding: 16px 5vw; }
-  .nav-links { display: none; }
+  /* 章节锚点在窄屏放不下；聊天入口留在顶栏，夹在 logo 与语言切换之间 */
+  .nav-links { gap: 0; }
+  .nav-link:not(.nav-chat) { display: none; }
   .page { padding: 12vh 7vw; }
   .page-side, .page-right { justify-content: center; min-height: 200vh; }
   .work-list { min-width: 0; width: 100%; }
