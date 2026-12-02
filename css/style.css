@@ -179,6 +179,8 @@ html[lang="en"] .lang-en { color: var(--ink); }
   padding: 14vh 8vw;
 }
 .page-hero { min-height: 100vh; }
+/* 末屏内容沉到底部，地球跟着邮箱下落，收掉球体和页脚之间的大片空白 */
+#contact { align-items: flex-end; padding-bottom: 13vh; }
 /* 3D 行程独立于首尾屏，文字只在一个视口里居中，滚轮能落到真正的顶和底 */
 .runway { width: 100%; pointer-events: none; }
 .runway-orbit { height: 35vh; }   /* 原 #index 135vh 里多出的太阳系穿越 */
