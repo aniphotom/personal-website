@@ -716,7 +716,7 @@ function animate() {
     globe.group.position.y = lerp(-5.5, globe.baseY, fw(p, globeAt, 0.945));
     globe.group.rotation.y = t * 0.12 + p * 0.8;
     globe.group.rotation.z = 0.18 + Math.sin(t * 0.2) * 0.02;
-    globe.group.scale.setScalar(1 + fw(p, 0.95, 1.0) * 0.12);
+    globe.group.scale.setScalar(1 + fw(p, 0.93, 1.0) * 0.36);
     globe.birds.forEach((b) => {
       b.mesh.visible = birdFade > 0.02;
       if (!b.mesh.visible) return;
