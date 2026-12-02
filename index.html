@@ -68,6 +68,8 @@
       </div>
       <span class="fig" aria-hidden="true">01 / ORBIT</span>
     </section>
+    <!-- 太阳系穿越的额外行程：放在首屏之外，避免「ani」被钉在超高容器中部 -->
+    <div class="runway runway-orbit" aria-hidden="true"></div>
 
     <!-- 02 / GROWTH -->
     <section class="page page-side" id="about">
@@ -96,10 +98,11 @@
       <div class="text-block">
         <p class="mono-label">WORKS</p>
         <div class="work-list">
-          <a href="#contact" class="work-item reveal">
+          <a href="http://124.221.248.63:18080/" target="_blank" rel="noopener noreferrer" class="work-item reveal">
             <span class="work-name" data-zh="聊天机器人" data-en="Chatbot">聊天机器人</span>
             <span class="work-tag" data-zh="个人项目" data-en="Personal Project">个人项目</span>
             <span class="work-arrow">→</span>
+            <span class="work-note" data-zh="点击体验" data-en="Try it">点击体验</span>
           </a>
           <a href="#contact" class="work-item reveal">
             <span class="work-name" data-zh="图像处理工具" data-en="Image Processing Tool">图像处理工具</span>
@@ -146,6 +149,9 @@
       </div>
       <span class="fig" aria-hidden="true">04 / ARTS</span>
     </section>
+
+    <!-- 地球升起的额外行程：放在末屏之上，滚到底时邮箱贴着页脚，而不是停在 150vh 中部 -->
+    <div class="runway runway-globe" aria-hidden="true"></div>
 
     <!-- 05 / GLOBE -->
     <section class="page page-hero" id="contact">

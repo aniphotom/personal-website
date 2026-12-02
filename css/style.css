@@ -179,8 +179,12 @@ html[lang="en"] .lang-en { color: var(--ink); }
   padding: 14vh 8vw;
 }
 .page-hero { min-height: 100vh; }
-#index { min-height: 135vh; }       /* 给太阳系穿越留足滚动行程 */
-#contact { min-height: 150vh; }     /* 地球收尾更从容 */
+/* 末屏：邮箱落在视口中线略下，上下留白接近，地球仍锁在邮箱中心 */
+#contact { align-items: center; padding-top: 30vh; padding-bottom: 4vh; }
+/* 3D 行程独立于首尾屏，文字只在一个视口里居中，滚轮能落到真正的顶和底 */
+.runway { width: 100%; pointer-events: none; }
+.runway-orbit { height: 35vh; }   /* 原 #index 135vh 里多出的太阳系穿越 */
+.runway-globe { height: 50vh; }   /* 原 #contact 150vh 里多出的地球升起 */
 .page-side { min-height: 210vh; justify-content: flex-start; }
 .page-right { justify-content: flex-end; }
 .page-arts { min-height: 165vh; flex-direction: column; justify-content: flex-start; padding-top: 18vh; }
@@ -344,11 +348,21 @@ html[lang="en"] .lang-en { color: var(--ink); }
 .work-list { border-top: 1px solid var(--ink); min-width: min(560px, 80vw); }
 .work-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 28px;
+  gap: 8px 28px;
   padding: 26px 4px;
   border-bottom: 1px solid var(--hairline);
   transition: padding-left .35s ease, border-color .35s;
+}
+.work-note {
+  flex: 1 0 100%;
+  margin-top: -2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  color: var(--light);
 }
 .work-item:hover { padding-left: 20px; border-bottom-color: var(--ink); }
 .work-year {
@@ -409,8 +423,9 @@ html[lang="en"] .lang-en { color: var(--ink); }
 /* ---------------- 页脚 ---------------- */
 .footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  text-align: center;
   padding: 28px 5vw;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -418,7 +433,7 @@ html[lang="en"] .lang-en { color: var(--ink); }
   color: var(--light);
   border-top: 1px solid var(--hairline);
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px 32px;
 }
 .footer-top { transition: color .3s; }
 .footer-top:hover { color: var(--ink); }
