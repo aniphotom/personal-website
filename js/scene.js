@@ -481,7 +481,14 @@ function buildDrift() {
       const u = buildUmbrella(mat, s);
       u.position.set(x, y, z);
       u.rotation.set((Math.random() - 0.5) * 0.4, Math.random() * Math.PI, (Math.random() - 0.5) * 0.35);
-      u.userData = { baseY: y, phase: (x + y + i) * 1.3, speed: layer.speed };
+      u.userData = {
+        baseY: y,
+        phase: (x + y + i) * 1.3,
+        speed: layer.speed,
+        mat,
+        base: layer.base,
+        stagger: umbrellas.length,
+      };
       umbrellas.push(u);
       group.add(u);
     });
@@ -597,9 +604,13 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
-  smoothP += (targetP - smoothP) * 0.06;
-  mouseX += (mouseTX - mouseX) * 0.05;
-  mouseY += (mouseTY - mouseY) * 0.05;
+  // 帧率无关的指数跟随：高刷不再发冲，低刷不再一顿一顿
+  const scrollK = 1 - Math.exp(-dt * 2.8);
+  const mouseK = 1 - Math.exp(-dt * 2.2);
+  smoothP += (targetP - smoothP) * scrollK;
+  if (Math.abs(targetP - smoothP) < 0.00035) smoothP = targetP;
+  mouseX += (mouseTX - mouseX) * mouseK;
+  mouseY += (mouseTY - mouseY) * mouseK;
   const p = smoothP;
 
   /* --- 01 ORBIT：持续放大穿越，直到画面里一根线都不剩（无淡化） --- */
@@ -663,32 +674,47 @@ function animate() {
     });
   }
 
-  /* --- 03 DRIFT：从下方漂入（无淡化），停留，再向上漂出 --- */
-  const dVis = p >= 0.575 && p <= 0.72 ? 1 : 0;
-  setSceneOpacity(drift, dVis);
-  if (drift.group.visible) {
-    const enter = lerp(-9, 0, fw(p, 0.575, 0.63));  // 从画面下方漂入
-    const exitRise = fw(p, 0.65, 0.72) * 9;         // 向上漂出
-    drift.umbrellas.forEach((u) => {
-      u.position.y = u.userData.baseY
-        + (enter + exitRise) * u.userData.speed
-        + Math.sin(t * 0.55 + u.userData.phase) * 0.22;
-      u.rotation.y += dt * 0.12;
-      u.rotation.z = Math.sin(t * 0.4 + u.userData.phase) * 0.07 + mouseX * 0.025;
-    });
-  }
+  /* --- 03 DRIFT：错峰渐显，再逐把随上漂淡出（不再整簇瞬间出现） --- */
+  let driftOn = false;
+  drift.umbrellas.forEach((u) => {
+    const i = u.userData.stagger;
+    const in0 = 0.546 + i * 0.011;
+    const in1 = in0 + 0.052;
+    const out0 = 0.668 + i * 0.005;
+    const out1 = out0 + 0.052;
+    const fadeIn = fw(p, in0, in1);
+    const fadeOut = 1 - fw(p, out0, out1);
+    const o = fadeIn * fadeOut;
+    u.userData.mat.opacity = u.userData.base * o;
+    const shown = o > 0.015;
+    u.visible = shown;
+    if (!shown) return;
+    driftOn = true;
+    // 淡入落在进入画面的那段位移上，避免还在屏幕外就一起变成实线
+    const enter = lerp(-5.2, 0, fw(p, in0, in1 + 0.012));
+    const exitRise = fw(p, out0, out1 + 0.008) * 8.5;
+    u.position.y = u.userData.baseY
+      + (enter + exitRise) * u.userData.speed
+      + Math.sin(t * 0.55 + u.userData.phase) * 0.18;
+    u.rotation.y += dt * 0.12;
+    u.rotation.z = Math.sin(t * 0.4 + u.userData.phase) * 0.07 + mouseX * 0.025;
+  });
+  drift.group.visible = driftOn;
 
-  /* --- 05 GLOBE：从下方升起（无淡化），飞鸟横穿 --- */
-  const glVis = p >= 0.74 ? 1 : 0;
+  /* --- 05 GLOBE：等 ARTS 画作留出空隙后再从下方升起 --- */
+  const globeAt = 0.872;
+  const glVis = p >= globeAt ? 1 : 0;
   setSceneOpacity(globe, glVis);
-  globe.birdReg.mats.forEach(({ mat, base }) => { mat.opacity = glVis ? base : 0; });
+  const birdOn = p >= 0.905;
+  globe.birdReg.mats.forEach(({ mat, base }) => { mat.opacity = birdOn ? base : 0; });
   if (globe.group.visible) {
-    globe.group.position.y = lerp(-5.5, globe.baseY, fw(p, 0.74, 0.82)); // 升起
+    globe.group.position.y = lerp(-5.5, globe.baseY, fw(p, globeAt, 0.945));
     globe.group.rotation.y = t * 0.12 + p * 0.8;
     globe.group.rotation.z = 0.18 + Math.sin(t * 0.2) * 0.02;
-    globe.group.scale.setScalar(1 + fw(p, 0.92, 1.0) * 0.25);
+    globe.group.scale.setScalar(1 + fw(p, 0.95, 1.0) * 0.22);
     globe.birds.forEach((b) => {
-      b.mesh.visible = true;
+      b.mesh.visible = birdOn;
+      if (!birdOn) return;
       b.mesh.position.set(((t * b.speed + b.off) % 16) - 8, b.h + Math.sin(t * 0.8 + b.off) * 0.3, -1);
       b.mesh.scale.y = b.mesh.scale.x * (0.35 + 0.65 * Math.abs(Math.sin(t * 6 + b.off))); // 扇翅
     });
