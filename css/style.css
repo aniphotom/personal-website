@@ -421,8 +421,9 @@ html[lang="en"] .lang-en { color: var(--ink); }
 /* ---------------- 页脚 ---------------- */
 .footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  text-align: center;
   padding: 28px 5vw;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -430,7 +431,7 @@ html[lang="en"] .lang-en { color: var(--ink); }
   color: var(--light);
   border-top: 1px solid var(--hairline);
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px 32px;
 }
 .footer-top { transition: color .3s; }
 .footer-top:hover { color: var(--ink); }

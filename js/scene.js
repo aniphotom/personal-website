@@ -16,6 +16,9 @@ const GRAY = 0x5f5e5a;
 const LIGHT = 0x9a9a94;
 
 const canvas = document.getElementById("cosmos");
+const contactMail = document.querySelector(".contact-mail");
+const _ndc = new THREE.Vector3();
+const _dir = new THREE.Vector3();
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -705,16 +708,18 @@ function animate() {
   const globeAt = 0.872;
   const glVis = p >= globeAt ? 1 : 0;
   setSceneOpacity(globe, glVis);
-  const birdOn = p >= 0.905;
-  globe.birdReg.mats.forEach(({ mat, base }) => { mat.opacity = birdOn ? base : 0; });
+  const birdOn = p >= 0.905 && p < 0.97;
+  const birdFade = birdOn ? 1 - fw(p, 0.945, 0.968) : 0;
+  globe.birdReg.mats.forEach(({ mat, base }) => { mat.opacity = base * birdFade; });
   if (globe.group.visible) {
+    globe.group.position.x = 0;
     globe.group.position.y = lerp(-5.5, globe.baseY, fw(p, globeAt, 0.945));
     globe.group.rotation.y = t * 0.12 + p * 0.8;
     globe.group.rotation.z = 0.18 + Math.sin(t * 0.2) * 0.02;
-    globe.group.scale.setScalar(1 + fw(p, 0.95, 1.0) * 0.22);
+    globe.group.scale.setScalar(1 + fw(p, 0.95, 1.0) * 0.12);
     globe.birds.forEach((b) => {
-      b.mesh.visible = birdOn;
-      if (!birdOn) return;
+      b.mesh.visible = birdFade > 0.02;
+      if (!b.mesh.visible) return;
       b.mesh.position.set(((t * b.speed + b.off) % 16) - 8, b.h + Math.sin(t * 0.8 + b.off) * 0.3, -1);
       b.mesh.scale.y = b.mesh.scale.x * (0.35 + 0.65 * Math.abs(Math.sin(t * 6 + b.off))); // 扇翅
     });
@@ -729,6 +734,25 @@ function animate() {
   const camY = lerp(0.1, 0.7, smooth(p));
   camera.position.set(mouseX * 0.35, camY - mouseY * 0.25, camZ);
   camera.lookAt(0, lerp(0, 0.4, smooth(p)), 0);
+  camera.updateMatrixWorld();
+
+  /* 末屏：球心落到邮箱中心并扶正，和居中的页脚共用一条中线 */
+  if (globe.group.visible && contactMail) {
+    const align = fw(p, 0.93, 0.99);
+    const rect = contactMail.getBoundingClientRect();
+    if (align > 0 && rect.width > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+      const ndcX = (rect.left + rect.right) / window.innerWidth - 1;
+      const ndcY = 1 - (rect.top + rect.bottom) / window.innerHeight;
+      _ndc.set(ndcX, ndcY, 0.2).unproject(camera);
+      _dir.subVectors(_ndc, camera.position);
+      if (Math.abs(_dir.z) > 1e-4) {
+        const tHit = -camera.position.z / _dir.z;
+        globe.group.position.x = lerp(0, camera.position.x + _dir.x * tHit, align);
+        globe.group.position.y = lerp(globe.group.position.y, camera.position.y + _dir.y * tHit, align);
+        globe.group.rotation.z = lerp(0.18 + Math.sin(t * 0.2) * 0.02, 0, align);
+      }
+    }
+  }
 
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
